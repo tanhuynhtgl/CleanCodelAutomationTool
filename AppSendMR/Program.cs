@@ -14,7 +14,11 @@ class GitLabAutomator
 
     // --- Cấu hình thông tin GitLab ---
     private const string GitLabUrl = "https://gitlab2.tgl-cloud.com";
-    private const string PersonalAccessToken = "glpat-2x7H6EJxMLGwEykKAUFE";
+    private static string assemblyPath = Assembly.GetExecutingAssembly().Location;
+
+    // Lấy thư mục chứa file Assembly đó
+    private static string assemblyDirectory = Path.GetDirectoryName(assemblyPath)?.ToString();
+    private static string PersonalAccessToken = Path.Combine(assemblyDirectory, "Token.txt");
     private const string ProjectId = "444";
     private const string TargetBranch = "Develop";
 
@@ -23,7 +27,7 @@ class GitLabAutomator
         // C# 7.3 hỗ trợ Async Main, nhưng để tương thích cao nhất với .NET Framework 
         // ta có thể gọi GetAwaiter().GetResult() từ hàm Main đồng bộ.
         RunAutomationAsync().GetAwaiter().GetResult();
-        
+
     }
 
     private static async Task RunAutomationAsync()
@@ -32,7 +36,7 @@ class GitLabAutomator
 
         // Lấy thư mục chứa file Assembly đó
         string assemblyDirectory = Path.GetDirectoryName(assemblyPath);
-        string localFilePath = Path.Combine(assemblyDirectory, "gitlab_issue_summary.csv"); 
+        string localFilePath = Path.Combine(assemblyDirectory, "gitlab_issue_summary.csv");
         string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
         string newBranchName = "feature/auto-upload-" + timestamp;
         string filePathInRepo = "docs/report.csv";
@@ -50,7 +54,7 @@ class GitLabAutomator
             await CommitFileAsync(newBranchName, filePathInRepo, localFilePath, "feat: Tự động cập nhật tài liệu");
             string mrTitle = $"[Report Check status GITLAB1] [{displayTimestamp}]";
             Console.WriteLine($"3. Đang tạo Merge Request vào nhánh {TargetBranch}...");
-            await CreateMergeRequestAsync(newBranchName, TargetBranch,  mrTitle, "Tạo bởi tool");
+            await CreateMergeRequestAsync(newBranchName, TargetBranch, mrTitle, "Tạo bởi tool");
 
             Console.WriteLine("Chúc mừng! Quy trình hoàn thành xuất sắc.");
         }
