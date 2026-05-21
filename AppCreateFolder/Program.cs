@@ -1,9 +1,11 @@
-﻿using System;
+﻿using OfficeOpenXml; // Thư viện EPPlus
+using OfficeOpenXml.Style;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.Remoting.Contexts;
 using System.Text.RegularExpressions;
-using OfficeOpenXml; // Thư viện EPPlus
 using ZetaLongPaths;
 
 namespace AppCreateFolder
@@ -88,17 +90,41 @@ namespace AppCreateFolder
                                 string newFolderPath = Path.Combine(rootDirectory, safeFolderName);
                                 excelItems.Add(safeFolderName);
                                 // 3. Tiến hành tạo folder
+                                var folder = new ZlpDirectoryInfo(newFolderPath);
                                 if (!Directory.Exists(newFolderPath))
                                 {
-                                    var folder = new ZlpDirectoryInfo(newFolderPath);
                                     folder.Create();
-                                    //Directory.CreateDirectory(newFolderPath);
                                     Console.WriteLine($"Đã tạo: {safeFolderName}");
+
+
                                 }
                                 else
                                 {
+
                                     Console.WriteLine($"Bỏ qua: {safeFolderName} (Đã tồn tại)");
                                 }
+                                //if (folder.Exists)
+                                //{
+                                //    var pathDes = Path.Combine(rootDirectory, safeFolderName.Replace("_Folder", "_Ribbon"));
+                                //    var folderDes = new ZlpDirectoryInfo(pathDes);
+                                //    folderDes.Create();
+                                //    folder.MoveTo(pathDes, true);
+                                //    Console.WriteLine($"Đã move: {pathDes}");
+                                //}
+                                //string assemblyPath = AppDomain.CurrentDomain.BaseDirectory;
+                                //// 1. Khai báo đường dẫn (có thể dài hơn 260 ký tự)
+                                //string sourcePath = assemblyPath + "\\SkipMe.txt";
+
+                                //// 2. Kiểm tra file tồn tại và Copy
+                                //var fileInfo1 = new ZlpFileInfo(sourcePath);
+
+                                //if (fileInfo1.Exists)
+                                //{
+                                //    // Copy file và ghi đè nếu đã tồn tại (true)
+                                //    fileInfo1.CopyTo(newFolderPath + "\\SkipMe.txt", true);
+
+                                //    System.Console.WriteLine("Copy thành công file có đường dẫn dài!");
+                                //}
                             }
                         }
                         catch (Exception ex)

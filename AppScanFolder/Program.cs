@@ -91,7 +91,7 @@ namespace FolderToExcelApp
             sheet.Row(row).OutlineLevel = level;
 
             // Cột A: Tên thư mục kèm icon
-            nameCell.Value = indent + (level == 0 ? "" : " ") + "📁 " + dir.Name;
+            nameCell.Value = indent + (level == 0 ? "" : " ") + /*"📁 " +*/ dir.Name;
             nameCell.Style.Font.Bold = true;
 
             // Cột B: Hyperlink mở thư mục
@@ -119,8 +119,9 @@ namespace FolderToExcelApp
             {
                 subDirectories = dir.GetDirectories().ToList();
                 files = dir.GetFiles().ToList();
+                files.RemoveAll(f => f.Name.Equals("SkipMe.txt", StringComparison.OrdinalIgnoreCase));
 
-        
+
 
                 if (!subDirectories.Any() && !files.Any()) isEmpty = true;
             }
@@ -154,45 +155,46 @@ namespace FolderToExcelApp
             int totalItems = subDirectories.Count + files.Count;
             int count = 0;
 
-            // Xử lý thư mục con
+            //Xử lý thư mục con
             foreach (var subDir in subDirectories)
             {
                 count++;
                 bool isLast = (count == totalItems);
-                string marker = isLast ? "└── " : "├── ";
-                string childIndent = indent + (level == 0 ? "" : (indent.EndsWith("└── ") ? "    " : "│   "));
+                //string marker = isLast ? "└── " : "├── ";
+                //string childIndent = indent + (level == 0 ? "" : (indent.EndsWith("└── ") ? "    " : "│   "));
 
-                ExportWithSymbols(subDir, sheet, ref row, level + 1, childIndent + marker);
+                //ExportWithSymbols(subDir, sheet, ref row, level + 1, childIndent + marker);
+                ExportWithSymbols(subDir, sheet, ref row, level + 1, "");
             }
 
-            // Xử lý File
-            foreach (var file in files)
-            {
-                count++;
-                bool isLast = (count == totalItems);
-                string marker = isLast ? "└── " : "├── ";
-                string fileIndent = indent + (level == 0 ? "" : (indent.EndsWith("└── ") ? "    " : "│   "));
+            //// Xử lý File
+            //foreach (var file in files)
+            //{
+            //    count++;
+            //    bool isLast = (count == totalItems);
+            //    string marker = isLast ? "└── " : "├── ";
+            //    string fileIndent = indent + (level == 0 ? "" : (indent.EndsWith("└── ") ? "    " : "│   "));
 
-                sheet.Row(row).OutlineLevel = level + 1;
+            //    sheet.Row(row).OutlineLevel = level + 1;
 
-                // Cột A: Tên file
-                sheet.Cells[row, 1].Value = fileIndent + marker + "📄 " + file.Name;
+            //    // Cột A: Tên file
+            //    sheet.Cells[row, 1].Value = fileIndent + marker + "📄 " + file.Name;
 
-                // Cột B: Hyperlink mở file
-                sheet.Cells[row, 2].Value = "Mở file";
-                try
-                {
-                    sheet.Cells[row, 2].Hyperlink = new Uri(file.FullName);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Lỗi: {ex.Message}");
-                }
-                sheet.Cells[row, 2].Style.Font.UnderLine = true;
-                sheet.Cells[row, 2].Style.Font.Color.SetColor(Color.Blue);
+            //    // Cột B: Hyperlink mở file
+            //    sheet.Cells[row, 2].Value = "Mở file";
+            //    try
+            //    {
+            //        sheet.Cells[row, 2].Hyperlink = new Uri(file.FullName);
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        Console.WriteLine($"Lỗi: {ex.Message}");
+            //    }
+            //    sheet.Cells[row, 2].Style.Font.UnderLine = true;
+            //    sheet.Cells[row, 2].Style.Font.Color.SetColor(Color.Blue);
 
-                row++;
-            }
+            //    row++;
+            //}
         }
     }
 }

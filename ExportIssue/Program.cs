@@ -1,10 +1,20 @@
 ﻿using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Net.Http.Json;
+using System.Reflection;
 using System.Text;
 using System.Text.Json.Serialization;
 
-string token = "glpat-m-6rcPTA9cDERckcLxyG";
+string assemblyPath = Assembly.GetExecutingAssembly().Location;
+
+// Lấy thư mục chứa file Assembly đó
+var assemblyDirectory = Path.GetDirectoryName(assemblyPath)?.ToString();
+#pragma warning disable CS8604 // Possible null reference argument.
+var hour = Path.Combine(assemblyDirectory, "Token.txt");
+#pragma warning restore CS8604 // Possible null reference argument.
+
+
+string token = File.ReadAllText(hour, Encoding.UTF8);
 string baseUrl = "https://gitlab.tgl-cloud.com/api/v4/projects/PrimaSolutions%2Fnewcadgrp%2Fnewcad/issues?per_page=100";
 var excludedLabels = new HashSet<string> { "_Done: Đã xong", "_RootCause" };
 var labelMap = new Dictionary<string, string>
